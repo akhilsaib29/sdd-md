@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UPSI Shield — Compliance Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0e1a;
+    --ink2: #1a2035;
+    --surface: #f4f2ee;
+    --card: #fffefb;
+    --accent: #c8421a;
+    --accent2: #e8a020;
+    --muted: #7a7d88;
+    --line: #e0ddd6;
+    --green: #1a6b42;
+    --green-bg: #e8f4ee;
+    --red-bg: #fdeae4;
+    --amber-bg: #fef6e4;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(244,242,238,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 60px;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem; color: var(--ink); text-decoration: none;
+  }
+  .nav-logo {
+    width: 32px; height: 32px;
+    background: var(--ink);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-logo svg { width: 18px; height: 18px; fill: white; }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a {
+    font-size: 0.82rem; font-weight: 500; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--muted);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta {
+    background: var(--ink); color: white;
+    border: none; padding: 8px 20px;
+    border-radius: 6px; font-size: 0.82rem; font-weight: 500;
+    font-family: 'Sora', sans-serif; cursor: pointer;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--accent); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid; grid-template-columns: 1fr 1fr;
+    padding-top: 60px;
+    overflow: hidden;
+  }
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 80px 60px 80px 80px;
+    position: relative;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--red-bg); color: var(--accent);
+    padding: 5px 14px; border-radius: 100px;
+    font-family: 'DM Mono', monospace; font-size: 0.72rem;
+    letter-spacing: 0.08em; font-weight: 500;
+    text-transform: uppercase; margin-bottom: 28px;
+    width: fit-content;
+  }
+  .hero-tag::before {
+    content: ''; width: 7px; height: 7px;
+    background: var(--accent); border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .hero-h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.8rem, 4vw, 4.2rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+  .hero-h1 em { color: var(--accent); font-style: italic; }
+  .hero-sub {
+    font-size: 1rem; color: var(--muted); line-height: 1.7;
+    max-width: 440px; margin-bottom: 44px;
+  }
+  .hero-actions { display: flex; gap: 14px; align-items: center; }
+  .btn-primary {
+    background: var(--ink); color: white;
+    padding: 14px 32px; border-radius: 8px;
+    font-size: 0.88rem; font-weight: 600; font-family: 'Sora', sans-serif;
+    border: none; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .btn-primary:hover { background: var(--accent); transform: translateY(-1px); }
+  .btn-secondary {
+    color: var(--ink); font-size: 0.88rem; font-weight: 500;
+    text-decoration: none; display: flex; align-items: center; gap: 6px;
+    border-bottom: 1px solid currentColor; padding-bottom: 2px;
+  }
+  .hero-stats {
+    margin-top: 56px; display: flex; gap: 40px;
+    padding-top: 40px; border-top: 1px solid var(--line);
+  }
+  .stat-item { display: flex; flex-direction: column; gap: 4px; }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; line-height: 1;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+
+  /* Hero Right — Dashboard Preview */
+  .hero-right {
+    background: var(--ink);
+    padding: 60px 50px 0 40px;
+    display: flex; align-items: flex-end;
+    position: relative; overflow: hidden;
+  }
+  .hero-right::before {
+    content: ''; position: absolute; top: -100px; right: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(200,66,26,0.15) 0%, transparent 70%);
+  }
+  .dashboard-preview {
+    width: 100%; max-width: 520px;
+    background: #131825;
+    border-radius: 16px 16px 0 0;
+    overflow: hidden;
+    box-shadow: 0 -20px 80px rgba(0,0,0,0.5);
+    position: relative; z-index: 1;
+    animation: slideUp 0.8s ease 0.3s both;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .dp-header {
+    background: #1a2035; padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid #252d44;
+  }
+  .dp-title { font-size: 0.78rem; color: #8899bb; font-family: 'DM Mono', monospace; }
+  .dp-dots { display: flex; gap: 6px; }
+  .dp-dots span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #2a3450;
+  }
+  .dp-dots span:first-child { background: #c8421a; }
+  .dp-dots span:nth-child(2) { background: #e8a020; }
+  .dp-dots span:nth-child(3) { background: #1a6b42; }
+  .dp-body { padding: 20px; }
+  .dp-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .dp-kpi {
+    background: #1a2035; border-radius: 10px; padding: 14px;
+    border: 1px solid #252d44;
+  }
+  .dp-kpi-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem; line-height: 1; margin-bottom: 4px;
+  }
+  .dp-kpi-val.red { color: #e8604a; }
+  .dp-kpi-val.amber { color: #e8a020; }
+  .dp-kpi-val.green { color: #3bc87a; }
+  .dp-kpi-lbl { font-size: 0.68rem; color: #556688; font-family: 'DM Mono', monospace; }
+  .dp-table { background: #1a2035; border-radius: 10px; overflow: hidden; border: 1px solid #252d44; }
+  .dp-th-row { display: grid; grid-template-columns: 1fr 1fr 90px; padding: 10px 14px; border-bottom: 1px solid #252d44; }
+  .dp-th { font-size: 0.65rem; color: #556688; font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+  .dp-tr { display: grid; grid-template-columns: 1fr 1fr 90px; padding: 10px 14px; border-bottom: 1px solid #1e2840; align-items: center; }
+  .dp-tr:last-child { border-bottom: none; }
+  .dp-td { font-size: 0.75rem; color: #99aac8; }
+  .dp-td.name { color: #ccd6e8; }
+  .badge {
+    display: inline-flex; padding: 3px 10px; border-radius: 100px;
+    font-size: 0.65rem; font-family: 'DM Mono', monospace; font-weight: 500;
+  }
+  .badge.closed { background: rgba(200,66,26,0.2); color: #e8604a; }
+  .badge.open { background: rgba(26,107,66,0.2); color: #3bc87a; }
+  .badge.pending { background: rgba(232,160,32,0.2); color: #e8a020; }
+  .dp-chart-row { display: flex; gap: 10px; margin-top: 10px; }
+  .dp-chart { flex: 1; background: #1a2035; border-radius: 10px; padding: 14px; border: 1px solid #252d44; }
+  .dp-chart-lbl { font-size: 0.65rem; color: #556688; font-family: 'DM Mono', monospace; margin-bottom: 12px; }
+  .dp-bar-row { display: flex; align-items: flex-end; gap: 5px; height: 50px; }
+  .dp-bar {
+    flex: 1; border-radius: 3px 3px 0 0;
+    background: #c8421a; opacity: 0.7;
+  }
+  .dp-bar:nth-child(2) { height: 55%; background: #e8a020; }
+  .dp-bar:nth-child(3) { height: 80%; }
+  .dp-bar:nth-child(4) { height: 45%; }
+  .dp-bar:nth-child(5) { height: 90%; }
+  .dp-bar:nth-child(6) { height: 65%; }
+
+  /* ── SECTION SHARED ── */
+  section { padding: 100px 80px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .section-h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 3vw, 2.8rem);
+    line-height: 1.15; margin-bottom: 20px;
+  }
+  .section-sub { color: var(--muted); max-width: 520px; line-height: 1.8; }
+
+  /* ── MODULES GRID ── */
+  .modules-section { background: var(--card); }
+  .modules-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 60px; }
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 16px; overflow: hidden;
+  }
+  .module-card {
+    background: var(--card);
+    padding: 32px 28px;
+    transition: background 0.2s;
+    cursor: default;
+  }
+  .module-card:hover { background: #faf9f5; }
+  .module-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px; font-size: 1.2rem;
+  }
+  .module-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem; color: var(--muted);
+    letter-spacing: 0.06em; margin-bottom: 8px;
+  }
+  .module-name {
+    font-size: 0.95rem; font-weight: 600; margin-bottom: 10px; line-height: 1.3;
+  }
+  .module-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+  .module-fields {
+    margin-top: 16px; display: flex; align-items: center; gap: 6px;
+    font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--muted);
+  }
+  .module-fields strong { color: var(--ink); font-size: 0.9rem; }
+
+  /* ── WORKFLOW ── */
+  .workflow-section { background: var(--ink); color: white; }
+  .workflow-section .section-label { color: var(--accent2); }
+  .workflow-section .section-sub { color: #8899bb; }
+  .workflows-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 60px; }
+  .workflow-card {
+    background: #1a2035;
+    border: 1px solid #252d44;
+    border-radius: 14px; padding: 32px;
+  }
+  .wf-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3.5rem; line-height: 1;
+    color: #252d44; margin-bottom: 20px;
+  }
+  .wf-title { font-size: 1rem; font-weight: 600; margin-bottom: 14px; }
+  .wf-steps { list-style: none; }
+  .wf-steps li {
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: 0.8rem; color: #8899bb; padding: 8px 0;
+    border-bottom: 1px solid #252d44;
+  }
+  .wf-steps li:last-child { border-bottom: none; }
+  .wf-step-n {
+    font-family: 'DM Mono', monospace; font-size: 0.68rem;
+    background: #252d44; color: #8899bb;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  /* ── MATRIX TABLE ── */
+  .matrix-section { background: var(--surface); }
+  .matrix-wrap { margin-top: 56px; overflow-x: auto; }
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+  thead th {
+    background: var(--ink); color: white;
+    padding: 14px 18px; text-align: left;
+    font-weight: 600; font-size: 0.78rem;
+    letter-spacing: 0.04em;
+  }
+  thead th:first-child { border-radius: 8px 0 0 0; }
+  thead th:last-child { border-radius: 0 8px 0 0; }
+  tbody tr { border-bottom: 1px solid var(--line); }
+  tbody tr:hover { background: var(--card); }
+  tbody td { padding: 14px 18px; vertical-align: top; color: var(--ink); }
+  tbody td:first-child { font-weight: 600; }
+  .conn-type {
+    display: inline-flex; padding: 2px 10px; border-radius: 100px;
+    font-size: 0.7rem; font-family: 'DM Mono', monospace;
+    background: var(--green-bg); color: var(--green);
+  }
+  .conn-type.many { background: var(--amber-bg); color: #7a5a00; }
+
+  /* ── ROADMAP ── */
+  .roadmap-section { background: var(--card); }
+  .phases { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; margin-top: 56px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .phase {
+    background: var(--card); padding: 28px 24px;
+  }
+  .phase-label {
+    font-family: 'DM Mono', monospace; font-size: 0.68rem;
+    color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .phase-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
+  .phase-weeks { font-size: 0.75rem; color: var(--muted); margin-bottom: 16px; }
+  .phase-items { list-style: none; }
+  .phase-items li {
+    font-size: 0.78rem; color: var(--muted); padding: 5px 0;
+    border-bottom: 1px solid var(--line); display: flex; gap: 8px;
+  }
+  .phase-items li:last-child { border-bottom: none; }
+  .phase-items li::before { content: '·'; color: var(--accent); font-size: 1.1rem; line-height: 1.2; }
+
+  /* ── TECH STACK ── */
+  .tech-section { background: var(--surface); }
+  .tech-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 56px; }
+  .tech-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 32px;
+  }
+  .tech-layer {
+    font-family: 'DM Mono', monospace; font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); margin-bottom: 14px;
+  }
+  .tech-title { font-weight: 700; font-size: 1rem; margin-bottom: 20px; }
+  .tech-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tech-chip {
+    background: var(--surface); border: 1px solid var(--line);
+    padding: 5px 12px; border-radius: 6px;
+    font-size: 0.78rem; font-family: 'DM Mono', monospace; color: var(--ink);
+  }
+
+  /* ── COMPLIANCE BAR ── */
+  .compliance-bar {
+    background: var(--ink2); color: white;
+    padding: 32px 80px;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 40px;
+  }
+  .compliance-items { display: flex; gap: 48px; }
+  .ci { display: flex; align-items: center; gap: 12px; }
+  .ci-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); flex-shrink: 0; }
+  .ci-text { font-size: 0.83rem; font-weight: 500; }
+  .ci-text span { color: #8899bb; font-size: 0.75rem; display: block; margin-top: 2px; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    padding: 60px 80px 40px;
+    color: #8899bb;
+  }
+  .footer-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 48px; }
+  .footer-brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem; color: white; margin-bottom: 10px;
+  }
+  .footer-tagline { font-size: 0.82rem; color: #556688; }
+  .footer-links { display: flex; gap: 60px; }
+  .footer-col h4 { color: white; font-size: 0.82rem; margin-bottom: 14px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 8px; }
+  .footer-col ul li a { color: #556688; text-decoration: none; font-size: 0.82rem; transition: color 0.2s; }
+  .footer-col ul li a:hover { color: white; }
+  .footer-bottom {
+    border-top: 1px solid #252d44; padding-top: 28px;
+    display: flex; justify-content: space-between;
+    font-size: 0.78rem; color: #3a4560;
+  }
+
+  /* ── ANIMATIONS ── */
+  .fade-in {
+    opacity: 0; transform: translateY(20px);
+    animation: fadeIn 0.6s ease forwards;
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-brand">
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+    </div>
+    UPSI Shield
+  </a>
+  <ul class="nav-links">
+    <li><a href="#modules">Modules</a></li>
+    <li><a href="#workflows">Workflows</a></li>
+    <li><a href="#matrix">Matrix</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#tech">Tech Stack</a></li>
+  </ul>
+  <button class="nav-cta">Request Demo</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag fade-in">SEBI Compliant · SDD Platform</div>
+    <h1 class="hero-h1 fade-in delay-1">
+      Insider Trading<br><em>Compliance,</em><br>Redefined.
+    </h1>
+    <p class="hero-sub fade-in delay-2">
+      A structured digital database for compliance officers to manage UPSI, monitor trading windows, and maintain irrefutable audit trails — all in one system.
+    </p>
+    <div class="hero-actions fade-in delay-3">
+      <a href="#modules" class="btn-primary">Explore Architecture →</a>
+      <a href="#workflows" class="btn-secondary">See Workflows</a>
+    </div>
+    <div class="hero-stats fade-in delay-4">
+      <div class="stat-item">
+        <span class="stat-num">12</span>
+        <span class="stat-label">Core Modules</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">121</span>
+        <span class="stat-label">Data Fields</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">4</span>
+        <span class="stat-label">User Roles</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">20wk</span>
+        <span class="stat-label">Rollout Plan</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="dashboard-preview">
+      <div class="dp-header">
+        <span class="dp-title">UPSI Shield · Compliance Dashboard</span>
+        <div class="dp-dots"><span></span><span></span><span></span></div>
+      </div>
+      <div class="dp-body">
+        <div class="dp-kpi-row">
+          <div class="dp-kpi">
+            <div class="dp-kpi-val red">14</div>
+            <div class="dp-kpi-lbl">Active UPSI</div>
+          </div>
+          <div class="dp-kpi">
+            <div class="dp-kpi-val amber">7</div>
+            <div class="dp-kpi-lbl">Pending Requests</div>
+          </div>
+          <div class="dp-kpi">
+            <div class="dp-kpi-val green">CLOSED</div>
+            <div class="dp-kpi-lbl">Trading Window</div>
+          </div>
+        </div>
+        <div class="dp-table">
+          <div class="dp-th-row">
+            <span class="dp-th">Designation</span>
+            <span class="dp-th">UPSI Category</span>
+            <span class="dp-th">Status</span>
+          </div>
+          <div class="dp-tr">
+            <span class="dp-td name">R. Mehta (CFO)</span>
+            <span class="dp-td">M&A Activity</span>
+            <span class="dp-td"><span class="badge closed">Restricted</span></span>
+          </div>
+          <div class="dp-tr">
+            <span class="dp-td name">P. Shah (Dir)</span>
+            <span class="dp-td">Q3 Results</span>
+            <span class="dp-td"><span class="badge pending">Pending</span></span>
+          </div>
+          <div class="dp-tr">
+            <span class="dp-td name">N. Iyer (VP)</span>
+            <span class="dp-td">Dividend</span>
+            <span class="dp-td"><span class="badge open">Approved</span></span>
+          </div>
+        </div>
+        <div class="dp-chart-row">
+          <div class="dp-chart" style="flex:2">
+            <div class="dp-chart-lbl">TRADING REQUESTS — 6 MONTHS</div>
+            <div class="dp-bar-row">
+              <div class="dp-bar" style="height:40%"></div>
+              <div class="dp-bar"></div>
+              <div class="dp-bar" style="height:75%"></div>
+              <div class="dp-bar" style="height:55%"></div>
+              <div class="dp-bar" style="height:90%"></div>
+              <div class="dp-bar" style="height:65%"></div>
+            </div>
+          </div>
+          <div class="dp-chart" style="flex:1">
+            <div class="dp-chart-lbl">AUDIT EVENTS</div>
+            <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;color:#3bc87a;margin-top:4px">1,284</div>
+            <div style="font-size:0.65rem;color:#556688;font-family:'DM Mono',monospace">This Quarter</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section class="modules-section" id="modules">
+  <div class="modules-header">
+    <div>
+      <div class="section-label">System Architecture</div>
+      <h2 class="section-h2">12 Integrated Modules,<br>121 Structured Fields</h2>
+    </div>
+    <p class="section-sub" style="max-width:320px">Every module designed with clear data ownership, defined interconnections, and audit-readiness baked in.</p>
+  </div>
+
+  <div class="modules-grid">
+    <!-- M1 -->
+    <div class="module-card">
+      <div class="module-icon" style="background:#fdeae4">🔐</div>
+      <div class="module-num">01 · 8 Fields</div>
+      <div class="module-name">Authentication & User Management</div>
+      <div class="module-desc">Role-based access control for Admins, Compliance Officers, Designated Persons, and Auditors.</div>
+    </div>
+    <!-- M2 -->
+    <div class="module-card">
+      <div class="module-icon" style="background:#fef6e4">📁</div>
+      <div class="module-num">02 · 12 Fields</div>
+      <div class="module-name">UPSI Repository</div>
+      <div class="module-desc">Centralized store for sensitive corporate information — M&A, financial results, dividends — with severity classification.</div>
+    </div>
+    <!-- M3 -->
+    <div class="module-card">
+      <div class="module-icon" style="background:#e8f4ee">👤</div>
+      <div class="module-num">03 · 10 Fields</div>
+      <div class="module-name">Designated Persons</div>
+      <div class="module-desc">Registry of individuals subject to trading restrictions and pre-clearance requirements by organizational hierarchy.</div>
+    </div>
+    <!-- M4 -->
+    <div class="module-card">
+      <div class="module-icon" style="background:#ece8f8">🔗</div>
+      <div class="module-num">04 · 11 Fields</div>
+      <div class="module-name">Connected Parties</div>
+      <div class="module-desc">Track spouses, relatives, and business associates with direct or indirect UPSI exposure for extended risk coverage.</div>
+    </div>
+    <!-- M5 -->
+    <div class="module-card">
+      <div class="module-icon" style="background:#fdeae4">📅</div>
+      <div class="module-num">05 · 9 Fields</div>
+      <div class="module-name">Trading Window Calendar</div>
+      <div class="module-desc">Automated open/close enforcement for trading windows tied directly to UPSI events and board meetings.</div>
+    </div>
+    <!-- M6 -->
+    <div class="module-card">
+      <div class="module-icon" style="background:#fef6e4">📋</div>
+      <div class="module-num">06 · 13 Fields</div>
+      <div class="module-name">Trading Request Management</div>
+      <div class="module-desc">Pre-clearance workflow for all designated persons — from submission through compliance review to approval or rejection.</div>
+    </div>
+    <!-- M7 -->
+    <div class="module-card">
+      <div class="module-icon" style="background:#e8f4ee">🚫</div>
+      <div class="module-num">07 · 10 Fields</div>
+      <div class="module-name">Restricted Securities</div>
+      <div class="module-desc">Maintain complete ban, quantity limit, or period restriction lists per person or group for targeted enforcement.</div>
+    </div>
+    <!-- M8 -->
+    <div class="module-card">
+      <div class="module-icon" style="background:#fdeae4">🔔</div>
+      <div class="module-num">08 · 10 Fields</div>
+      <div class="module-name">Notification & Alerts</div>
+      <div class="module-desc">Real-time compliance alerts, approval/rejection notices, and deadline reminders via email, in-app, or SMS.</div>
+    </div>
+    <!-- M9 -->
+    <div class="module-card">
+      <div class="module-icon" style="background:#fef6e4">📊</div>
+      <div class="module-num">09 · 11 Fields</div>
+      <div class="module-name">Audit Log & Compliance</div>
+      <div class="module-desc">Immutable timestamped records with before/after values, user attribution, and IP logging for full forensic capability.</div>
+    </div>
+    <!-- M10 -->
+    <div class="module-card">
+      <div class="module-icon" style="background:#ece8f8">📈</div>
+      <div class="module-num">10 · 9 Fields</div>
+      <div class="module-name">Dashboard & Analytics</div>
+      <div class="module-desc">Real-time KPI control center for Executives, Compliance Officers, and Auditors with UPSI and trading trend charts.</div>
+    </div>
+    <!-- M11 -->
+    <div class="module-card">
+      <div class="module-icon" style="background:#e8f4ee">📤</div>
+      <div class="module-num">11 · 10 Fields</div>
+      <div class="module-name">Reporting & Export</div>
+      <div class="module-desc">Automated compliance reports in PDF, Excel, CSV, and JSON — with scheduled distribution to regulatory and internal recipients.</div>
+    </div>
+    <!-- M12 -->
+    <div class="module-card">
+      <div class="module-icon" style="background:#fdeae4">⚙️</div>
+      <div class="module-num">12 · 8 Fields</div>
+      <div class="module-name">Organization Configuration</div>
+      <div class="module-desc">Company structure, department heads, compliance officer contacts, and governance policy links — the system's foundation layer.</div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKFLOWS -->
+<section class="workflow-section" id="workflows">
+  <div class="section-label">Key Workflows</div>
+  <h2 class="section-h2">Three Critical<br>Compliance Processes</h2>
+  <p class="section-sub">Every compliance event follows structured, auditable workflows with clear system handoffs and notification triggers at each step.</p>
+
+  <div class="workflows-grid">
+    <div class="workflow-card">
+      <div class="wf-number">01</div>
+      <div class="wf-title">UPSI Creation & Window Management</div>
+      <ul class="wf-steps">
+        <li><span class="wf-step-n">1</span>Compliance Officer creates UPSI record</li>
+        <li><span class="wf-step-n">2</span>System auto-initiates Trading Window Closure</li>
+        <li><span class="wf-step-n">3</span>System identifies all affected Designated Persons</li>
+        <li><span class="wf-step-n">4</span>Notifications dispatched to designated persons</li>
+        <li><span class="wf-step-n">5</span>All activities logged in Audit Module</li>
+        <li><span class="wf-step-n">6</span>Dashboard metrics updated in real-time</li>
+      </ul>
+    </div>
+    <div class="workflow-card">
+      <div class="wf-number">02</div>
+      <div class="wf-title">Trading Pre-Clearance Request</div>
+      <ul class="wf-steps">
+        <li><span class="wf-step-n">1</span>Designated Person submits trading request</li>
+        <li><span class="wf-step-n">2</span>System validates window, security & person eligibility</li>
+        <li><span class="wf-step-n">3</span>Compliance Officer receives alert notification</li>
+        <li><span class="wf-step-n">4</span>Officer approves or rejects with conditions</li>
+        <li><span class="wf-step-n">5</span>Requestor notified of decision immediately</li>
+        <li><span class="wf-step-n">6</span>Full lifecycle recorded in Audit Log</li>
+      </ul>
+    </div>
+    <div class="workflow-card">
+      <div class="wf-number">03</div>
+      <div class="wf-title">Connected Party Monitoring</div>
+      <ul class="wf-steps">
+        <li><span class="wf-step-n">1</span>Designated Person added to system</li>
+        <li><span class="wf-step-n">2</span>Officer registers all Connected Parties</li>
+        <li><span class="wf-step-n">3</span>System applies trading restrictions to parties</li>
+        <li><span class="wf-step-n">4</span>Any party trading requests are automatically flagged</li>
+        <li><span class="wf-step-n">5</span>Alerts sent to Compliance Officer</li>
+        <li><span class="wf-step-n">6</span>All relationships and actions logged</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- MATRIX -->
+<section class="matrix-section" id="matrix">
+  <div class="section-label">Interconnection Matrix</div>
+  <h2 class="section-h2">How Modules Connect</h2>
+  <p class="section-sub">Every module has defined relationships, connection types, and a clear purpose — no ambiguity in data ownership or flow.</p>
+
+  <div class="matrix-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Module</th>
+          <th>Connects To</th>
+          <th>Connection</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Authentication</td>
+          <td>Dashboard, Audit Log, Notification</td>
+          <td><span class="conn-type">1 : N</span></td>
+          <td>User access gateway to all modules</td>
+        </tr>
+        <tr>
+          <td>UPSI Repository</td>
+          <td>Trading Window, Connected Parties, Notification, Audit</td>
+          <td><span class="conn-type">1 : N</span></td>
+          <td>Triggers trading restrictions on UPSI entry</td>
+        </tr>
+        <tr>
+          <td>Designated Persons</td>
+          <td>Connected Parties, Trading Request, Restricted Securities</td>
+          <td><span class="conn-type">1 : N</span></td>
+          <td>Centre of all trading restriction decisions</td>
+        </tr>
+        <tr>
+          <td>Connected Parties</td>
+          <td>Designated Persons, Trading Restriction, Audit Log</td>
+          <td><span class="conn-type many">N : 1</span></td>
+          <td>Extended risk assessment for indirect exposure</td>
+        </tr>
+        <tr>
+          <td>Trading Window</td>
+          <td>UPSI Repository, Trading Request, Notification, Audit</td>
+          <td><span class="conn-type">1 : N</span></td>
+          <td>Primary enforcement mechanism for trading bans</td>
+        </tr>
+        <tr>
+          <td>Trading Request</td>
+          <td>Designated Persons, Trading Window, Restricted Securities</td>
+          <td><span class="conn-type many">N : 1</span></td>
+          <td>Pre-clearance workflow hub — validation before trade</td>
+        </tr>
+        <tr>
+          <td>Notification</td>
+          <td>All Modules</td>
+          <td><span class="conn-type many">N : N</span></td>
+          <td>Universal alert distribution across the system</td>
+        </tr>
+        <tr>
+          <td>Audit Log</td>
+          <td>All Modules</td>
+          <td><span class="conn-type many">N : N</span></td>
+          <td>Immutable universal logging layer</td>
+        </tr>
+        <tr>
+          <td>Dashboard</td>
+          <td>UPSI, Trading Request, Designated Persons, Window</td>
+          <td><span class="conn-type many">N : 1</span></td>
+          <td>Real-time data visualization and KPI hub</td>
+        </tr>
+        <tr>
+          <td>Reporting</td>
+          <td>Audit Log, UPSI, Trading Request, All Modules</td>
+          <td><span class="conn-type many">N : 1</span></td>
+          <td>Regulatory and internal report generation</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="roadmap-section" id="roadmap">
+  <div class="section-label">Implementation Roadmap</div>
+  <h2 class="section-h2">20-Week Rollout Plan</h2>
+  <p class="section-sub">Structured in five phases — from core auth foundation to production-ready compliance deployment.</p>
+
+  <div class="phases">
+    <div class="phase">
+      <div class="phase-label">Phase 1</div>
+      <div class="phase-title">Core Foundation</div>
+      <div class="phase-weeks">Weeks 1 – 4</div>
+      <ul class="phase-items">
+        <li>User Auth & Management</li>
+        <li>Org Configuration</li>
+        <li>Database Schema</li>
+        <li>API Foundation</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="phase-label">Phase 2</div>
+      <div class="phase-title">UPSI Management</div>
+      <div class="phase-weeks">Weeks 5 – 8</div>
+      <ul class="phase-items">
+        <li>UPSI Repository</li>
+        <li>Designated Persons</li>
+        <li>Connected Parties</li>
+        <li>Basic Dashboard</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="phase-label">Phase 3</div>
+      <div class="phase-title">Trading Controls</div>
+      <div class="phase-weeks">Weeks 9 – 12</div>
+      <ul class="phase-items">
+        <li>Window Calendar</li>
+        <li>Trading Requests</li>
+        <li>Restricted Securities</li>
+        <li>Request Workflow</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="phase-label">Phase 4</div>
+      <div class="phase-title">Compliance</div>
+      <div class="phase-weeks">Weeks 13 – 16</div>
+      <ul class="phase-items">
+        <li>Audit Log Module</li>
+        <li>Notification System</li>
+        <li>Reporting & Export</li>
+        <li>Analytics Enhancements</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="phase-label">Phase 5</div>
+      <div class="phase-title">Deployment</div>
+      <div class="phase-weeks">Weeks 17 – 20</div>
+      <ul class="phase-items">
+        <li>Integration Testing</li>
+        <li>Security Audit</li>
+        <li>Performance Tuning</li>
+        <li>Production Deploy</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section class="tech-section" id="tech">
+  <div class="section-label">Technology Stack</div>
+  <h2 class="section-h2">Built on Proven,<br>Enterprise-Grade Infrastructure</h2>
+  <p class="section-sub">Every layer chosen for ACID compliance, auditability, and real-time responsiveness at enterprise scale.</p>
+
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tech-layer">Layer 01 · Frontend</div>
+      <div class="tech-title">Responsive Dashboard UI</div>
+      <div class="tech-chips">
+        <span class="tech-chip">React</span>
+        <span class="tech-chip">Vue.js</span>
+        <span class="tech-chip">Recharts</span>
+        <span class="tech-chip">Material-UI</span>
+        <span class="tech-chip">Redux</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-layer">Layer 02 · Backend</div>
+      <div class="tech-title">RESTful API Services</div>
+      <div class="tech-chips">
+        <span class="tech-chip">Node.js</span>
+        <span class="tech-chip">Express</span>
+        <span class="tech-chip">PostgreSQL</span>
+        <span class="tech-chip">Redis</span>
+        <span class="tech-chip">Celery</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-layer">Layer 03 · Infrastructure</div>
+      <div class="tech-title">Scalable Deployment</div>
+      <div class="tech-chips">
+        <span class="tech-chip">Docker</span>
+        <span class="tech-chip">Kubernetes</span>
+        <span class="tech-chip">ELK Stack</span>
+        <span class="tech-chip">Prometheus</span>
+        <span class="tech-chip">Grafana</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPLIANCE BAR -->
+<div class="compliance-bar">
+  <div>
+    <div style="font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:#556688;margin-bottom:6px;font-family:'DM Mono',monospace">Security & Compliance</div>
+    <div style="font-weight:600;color:white;font-size:1rem">SEBI Insider Trading Regulations — Fully Aligned</div>
+  </div>
+  <div class="compliance-items">
+    <div class="ci"><div class="ci-dot"></div><div class="ci-text">RBAC with 4+ User Tiers<span>Role-based access control</span></div></div>
+    <div class="ci"><div class="ci-dot"></div><div class="ci-text">Immutable Audit Trails<span>Timestamped, user-attributed</span></div></div>
+    <div class="ci"><div class="ci-dot"></div><div class="ci-text">Encryption at Rest<span>UPSI data protection</span></div></div>
+    <div class="ci"><div class="ci-dot"></div><div class="ci-text">Regulatory Submissions<span>Export-ready reports</span></div></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">UPSI Shield</div>
+      <div class="footer-tagline">Compliance Management System · Architecture v1.0</div>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Modules</h4>
+        <ul>
+          <li><a href="#">UPSI Repository</a></li>
+          <li><a href="#">Trading Window</a></li>
+          <li><a href="#">Designated Persons</a></li>
+          <li><a href="#">Audit Log</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>System</h4>
+        <ul>
+          <li><a href="#">Dashboard</a></li>
+          <li><a href="#">Reporting</a></li>
+          <li><a href="#">Notifications</a></li>
+          <li><a href="#">Configuration</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Architecture Docs</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">SEBI Guidelines</a></li>
+          <li><a href="#">Compliance FAQs</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 UPSI Shield · All rights reserved</span>
+    <span>Document Version 1.0 · Last Updated 2026-03-06 · Status: Architecture Blueprint</span>
+  </div>
+</footer>
+
+</body>
+</html>
